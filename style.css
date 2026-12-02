@@ -439,6 +439,224 @@ header h1 {
     .btn-cancel, .btn-save {
         width: 100%;
     }
+    .vote-content {
+        flex-direction: column;
+    }
+    .vote-panel {
+        width: 100%;
+    }
+}
+
+/* 多人投票區塊 */
+.vote-section {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 25px 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.vote-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.vote-header h2 {
+    color: var(--dark);
+    font-size: 22px;
+    margin: 0;
+}
+
+.vote-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+#inputGroupName {
+    padding: 10px 14px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    min-width: 200px;
+}
+
+.btn-set-group {
+    background: var(--secondary);
+    color: var(--white);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.btn-set-group:hover {
+    opacity: 0.9;
+}
+
+.vote-content {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.vote-panel {
+    flex: 1;
+    min-width: 250px;
+}
+
+.vote-panel h3 {
+    color: var(--dark);
+    font-size: 18px;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 8px;
+}
+
+.participant-list,
+.vote-restaurant-list {
+    list-style: none;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.participant-item,
+.vote-restaurant-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    background: #fafafa;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.participant-item:last-child,
+.vote-restaurant-item:last-child {
+    margin-bottom: 0;
+}
+
+.participant-name {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.btn-remove-participant {
+    background: var(--danger);
+    color: var(--white);
+    border: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.btn-remove-participant:hover {
+    opacity: 0.9;
+}
+
+.vote-restaurant-info {
+    flex: 1;
+}
+
+.vote-restaurant-name {
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 4px;
+}
+
+.vote-restaurant-meta {
+    font-size: 13px;
+    color: var(--gray);
+}
+
+.btn-vote {
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-vote:hover {
+    opacity: 0.9;
+}
+
+.btn-vote.voted {
+    background: var(--success);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--gray);
+    font-size: 14px;
+}
+
+.vote-result {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 16px;
+    border: 2px dashed #ddd;
+}
+
+.vote-result h3 {
+    color: var(--dark);
+    font-size: 18px;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+
+#resultList {
+    margin-bottom: 15px;
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: var(--white);
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.result-name {
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.result-votes {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.btn-random-votes {
+    background: var(--primary-dark);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    width: 100%;
+}
+
+.btn-random-votes:hover {
+    opacity: 0.9;
 }
 
 /* 自定義地圖標記樣式 */

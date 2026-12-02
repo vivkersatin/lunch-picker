@@ -65,6 +65,24 @@ const inputCloseTime = document.getElementById('inputCloseTime');
 const inputLat = document.getElementById('inputLat');
 const inputLng = document.getElementById('inputLng');
 
+// 多人投票 DOM 元素
+const inputGroupName = document.getElementById('inputGroupName');
+const btnSetGroup = document.getElementById('btnSetGroup');
+const inputParticipant = document.getElementById('inputParticipant');
+const participantList = document.getElementById('participantList');
+const emptyParticipants = document.getElementById('emptyParticipants');
+const voteRestaurantList = document.getElementById('voteRestaurantList');
+const emptyVoteRestaurants = document.getElementById('emptyVoteRestaurants');
+const voteResult = document.getElementById('voteResult');
+const resultList = document.getElementById('resultList');
+const btnRandomFromVotes = document.getElementById('btnRandomFromVotes');
+
+// 多人投票狀態
+let currentGroupName = '';
+let participants = [];      // [{id, name}]
+let votes = {};             // {restaurantId: participantId} 每人只能投一票
+let voteStorageKey = '';    // localStorage 鍵名，包含群組名稱
+
 // 地圖與定位狀態
 let map = null;
 let userMarker = null;
@@ -343,6 +361,18 @@ function init() {
     btnHideMap.addEventListener('click', () => {
         mapSection.classList.add('hidden');
     });
+
+    // 多人投票事件
+    btnSetGroup.addEventListener('click', setGroup);
+    inputGroupName.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') setGroup();
+    });
+
+    inputParticipant.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addParticipant();
+    });
+
+    btnRandomFromVotes.addEventListener('click', randomFromVotes);
 }
 
 // 儲存到 localStorage
@@ -491,4 +521,268 @@ function renderMapRestaurants(lat, lng) {
     if (bounds.length > 1) {
         map.fitBounds(bounds, { padding: [50, 50] });
     }
+}
+
+// ================= 多人投票功能 =================
+
+// 設定群組名稱
+function setGroup() {
+    const name = inputGroupName.value.trim();
+    if (!name) {
+        showToast('請輸入群組名稱');
+        return;
+    }
+
+    currentGroupName = name;
+    voteStorageKey = `vote_${currentGroupName}`;
+
+    const saved = localStorage.getItem(voteStorageKey);
+    if (saved) {
+        const data = JSON.parse(saved);
+        participants = data.participants || [];
+        votes = data.votes || {};
+    } else {
+        participants = [];
+        votes = {};
+    }
+
+    inputGroupName.disabled = true;
+    btnSetGroup.disabled = true;
+    btnSetGroup.textContent = '群組已設定';
+
+    renderParticipants();
+    renderVoteRestaurants();
+    showToast(`群組「${currentGroupName}」已設定`);
+}
+
+// 新增參與者
+function addParticipant() {
+    if (!currentGroupName) {
+        showToast('請先設定群組名稱');
+        inputParticipant.value = '';
+        return;
+    }
+
+    const name = inputParticipant.value.trim();
+    if (!name) return;
+
+    if (participants.some(p => p.name === name)) {
+        showToast('這個暱稱已經存在');
+        inputParticipant.value = '';
+        return;
+    }
+
+    participants.push({ id: Date.now(), name });
+    inputParticipant.value = '';
+    saveVoteData();
+    renderParticipants();
+    renderVoteRestaurants();
+}
+
+// 移除參與者
+function removeParticipant(id) {
+    participants = participants.filter(p => p.id !== id);
+
+    Object.keys(votes).forEach(restaurantId => {
+        if (votes[restaurantId] === id) {
+            delete votes[restaurantId];
+        }
+    });
+
+    saveVoteData();
+    renderParticipants();
+    renderVoteRestaurants();
+}
+
+// 對餐廳投票（或更改投票）
+function voteForRestaurant(restaurantId, participantId) {
+    if (!currentGroupName) {
+        showToast('請先設定群組名稱');
+        return;
+    }
+
+    Object.keys(votes).forEach(rid => {
+        if (votes[rid] === participantId) {
+            delete votes[rid];
+        }
+    });
+
+    votes[restaurantId] = participantId;
+    saveVoteData();
+    renderVoteRestaurants();
+    showToast('投票已更新');
+}
+
+// 儲存投票資料
+function saveVoteData() {
+    if (!voteStorageKey) return;
+    localStorage.setItem(voteStorageKey, JSON.stringify({
+        participants,
+        votes
+    }));
+}
+
+// 渲染參與者清單
+function renderParticipants() {
+    participantList.innerHTML = '';
+
+    if (participants.length === 0) {
+        emptyParticipants.style.display = 'block';
+    } else {
+        emptyParticipants.style.display = 'none';
+        participants.forEach(p => {
+            const li = document.createElement('li');
+            li.className = 'participant-item';
+            li.innerHTML = `
+                <span class="participant-name">${escapeHtml(p.name)}</span>
+                <button class="btn-remove-participant" onclick="removeParticipant(${p.id})">移除</button>
+            `;
+            participantList.appendChild(li);
+        });
+    }
+}
+
+// 渲染可投票的餐廳清單
+function renderVoteRestaurants() {
+    voteRestaurantList.innerHTML = '';
+
+    if (!currentGroupName) {
+        emptyVoteRestaurants.style.display = 'block';
+        emptyVoteRestaurants.textContent = '請先設定群組名稱';
+        return;
+    }
+
+    if (restaurants.length === 0) {
+        emptyVoteRestaurants.style.display = 'block';
+        emptyVoteRestaurants.textContent = '尚無餐廳，請先新增';
+        return;
+    }
+
+    if (participants.length === 0) {
+        emptyVoteRestaurants.style.display = 'block';
+        emptyVoteRestaurants.textContent = '尚無參與者，請先加入';
+        return;
+    }
+
+    emptyVoteRestaurants.style.display = 'none';
+
+    const voteCounts = {};
+    restaurants.forEach(r => {
+        voteCounts[r.id] = 0;
+    });
+    Object.entries(votes).forEach(([restaurantId]) => {
+        if (voteCounts[restaurantId] !== undefined) {
+            voteCounts[restaurantId]++;
+        }
+    });
+
+    restaurants.forEach(r => {
+        const li = document.createElement('li');
+        li.className = 'vote-restaurant-item';
+
+        const participant = participants.find(p => votes[r.id] === p.id);
+        const isVotedByMe = participant !== undefined;
+        const voteCount = voteCounts[r.id] || 0;
+
+        const safeName = r.name.replace(/'/g, "\\'");
+        li.innerHTML = `
+            <div class="vote-restaurant-info">
+                <div class="vote-restaurant-name">${escapeHtml(r.name)}</div>
+                <div class="vote-restaurant-meta">
+                    ${CATEGORY_EMOJIS[r.category] || '🍽️'} ${r.category} • ${PRICE_LABELS[r.price] || r.price}
+                    ${r.note ? ` • 💡 ${r.note}` : ''}
+                </div>
+            </div>
+            <button class="btn-vote ${isVotedByMe ? 'voted' : ''}"
+                onclick="voteForRestaurant(${r.id}, ${participant ? participant.id : -1})"
+                ${participant ? `title="已由 ${escapeHtml(participant.name)} 投票"` : ''}>
+                ${isVotedByMe ? '✅ 已投票' : '🗳️ 投票'}
+            </button>
+            <span style="font-weight:600; color: var(--primary);">${voteCount} 票</span>
+        `;
+        voteRestaurantList.appendChild(li);
+    });
+
+    const totalVotes = Object.keys(votes).length;
+    if (totalVotes > 0) {
+        voteResult.style.display = 'block';
+        showVoteResult();
+    } else {
+        voteResult.style.display = 'none';
+    }
+}
+
+// 顯示投票結果
+function showVoteResult() {
+    resultList.innerHTML = '';
+
+    const voteCounts = {};
+    restaurants.forEach(r => {
+        voteCounts[r.id] = { name: r.name, count: 0 };
+    });
+
+    Object.entries(votes).forEach(([restaurantId]) => {
+        if (voteCounts[restaurantId]) {
+            voteCounts[restaurantId].count++;
+        }
+    });
+
+    const sorted = Object.values(voteCounts)
+        .filter(v => v.count > 0)
+        .sort((a, b) => b.count - a.count);
+
+    if (sorted.length === 0) {
+        resultList.innerHTML = '<p style="color: var(--gray); text-align: center;">尚無投票</p>';
+        return;
+    }
+
+    sorted.forEach(v => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        div.innerHTML = `
+            <span class="result-name">${escapeHtml(v.name)}</span>
+            <span class="result-votes">${v.count} 票</span>
+        `;
+        resultList.appendChild(div);
+    });
+}
+
+// 從得票最高者隨機選一家
+function randomFromVotes() {
+    const voteCounts = {};
+    restaurants.forEach(r => {
+        voteCounts[r.id] = { name: r.name, count: 0 };
+    });
+
+    Object.entries(votes).forEach(([restaurantId]) => {
+        if (voteCounts[restaurantId]) {
+            voteCounts[restaurantId].count++;
+        }
+    });
+
+    const maxVotes = Math.max(...Object.values(voteCounts).map(v => v.count));
+    const topRestaurants = Object.values(voteCounts)
+        .filter(v => v.count === maxVotes);
+
+    const winner = topRestaurants[Math.floor(Math.random() * topRestaurants.length)];
+
+    showToast(`🏆 隨機選中：${winner.name}（${maxVotes} 票）`);
+
+    resultEmoji.textContent = '🏆';
+    resultName.textContent = winner.name;
+    const winnerRestaurant = restaurants.find(r => r.id === winner.id);
+    if (winnerRestaurant) {
+        resultCategory.textContent = winnerRestaurant.category;
+        resultPrice.textContent = PRICE_LABELS[winnerRestaurant.price] || winnerRestaurant.price;
+        resultNote.textContent = winnerRestaurant.note ? `💡 ${winnerRestaurant.note}` : '';
+        resultPlaceholder.classList.add('hidden');
+        resultContent.classList.remove('hidden');
+    }
+}
+
+// 工具函數：轉義 HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
 }
