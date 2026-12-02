@@ -62,6 +62,8 @@ const mapSection = document.getElementById('mapSection');
 const btnHideMap = document.getElementById('btnHideMap');
 const inputOpenTime = document.getElementById('inputOpenTime');
 const inputCloseTime = document.getElementById('inputCloseTime');
+const inputLat = document.getElementById('inputLat');
+const inputLng = document.getElementById('inputLng');
 
 // 地圖與定位狀態
 let map = null;
@@ -221,6 +223,8 @@ function openForm(editingId = null) {
             inputFavorite.checked = r.favorite || false;
             inputOpenTime.value = r.openTime || '';
             inputCloseTime.value = r.closeTime || '';
+            inputLat.value = r.lat || '';
+            inputLng.value = r.lng || '';
         }
     }
 
@@ -246,7 +250,9 @@ function handleFormSubmit(e) {
         note: inputNote.value.trim(),
         favorite: inputFavorite.checked,
         openTime: inputOpenTime.value,
-        closeTime: inputCloseTime.value
+        closeTime: inputCloseTime.value,
+        lat: inputLat.value ? parseFloat(inputLat.value) : null,
+        lng: inputLng.value ? parseFloat(inputLng.value) : null
     };
 
     if (id) {
