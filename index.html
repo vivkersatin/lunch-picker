@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>午餐吃什麼？</title>
+    <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍱 午餐吃什麼？</h1>
+            <button id="btnAdd" class="btn-add">+ 新增餐廳</button>
+            <button id="btnLocate" class="btn-locate">📍 定位附近</button>
+        </header>
+
+        <!-- 隨機選擇區 -->
+        <section class="random-section">
+            <div class="result-card" id="resultCard">
+                <div class="result-placeholder" id="resultPlaceholder">
+                    <p>點擊下方按鈕，讓我幫你決定</p>
+                </div>
+                <div class="result-content hidden" id="resultContent">
+                    <div class="result-emoji" id="resultEmoji">🍜</div>
+                    <h2 id="resultName">尚未選擇</h2>
+                    <div class="result-meta">
+                        <span id="resultCategory">分類</span>
+                        <span class="divider">•</span>
+                        <span id="resultPrice">價格</span>
+                    </div>
+                    <p id="resultNote"></p>
+                </div>
+            </div>
+            <button id="btnRandom" class="btn-random">🎲 隨機選擇</button>
+        </section>
+
+        <!-- 地圖區 -->
+        <section class="map-section hidden" id="mapSection">
+            <div id="map" style="height: 300px; width: 100%; border-radius: 16px; margin-bottom: 20px;"></div>
+            <button id="btnHideMap" class="btn-hide-map">隱藏地圖</button>
+        </section>
+
+        <!-- 餐廳清單 -->
+        <section class="list-section">
+            <div class="list-header">
+                <h2>🍽️ 餐廳清單</h2>
+                <div class="filters">
+                    <select id="filterCategory">
+                        <option value="">全部分類</option>
+                    </select>
+                    <select id="filterPrice">
+                        <option value="">全部價格</option>
+                    </select>
+                </div>
+            </div>
+            <ul id="restaurantList" class="restaurant-list">
+                <!-- 清單項目由 JS 生成 -->
+            </ul>
+            <div id="emptyList" class="empty-state hidden">
+                <p>目前沒有餐廳，請新增一些吧！</p>
+            </div>
+        </section>
+
+        <!-- 吃過歷史 -->
+        <section class="history-section">
+            <h2>📅 最近吃過</h2>
+            <ul id="historyList" class="history-list">
+                <!-- 歷史記錄由 JS 生成 -->
+            </ul>
+            <div id="emptyHistory" class="empty-state hidden">
+                <p>還沒有吃過紀錄</p>
+            </div>
+        </section>
+
+        <!-- 新增/編輯表單 (彈窗) -->
+        <div class="modal hidden" id="formModal">
+            <div class="modal-content">
+                <h3 id="modalTitle">新增餐廳</h3>
+                <form id="restaurantForm">
+                    <input type="hidden" id="restaurantId">
+                    <div class="form-group">
+                        <label>餐廳名稱</label>
+                        <input type="text" id="inputName" required placeholder="例如：鼎泰豐">
+                    </div>
+                    <div class="form-group">
+                        <label>分類</label>
+                        <select id="inputCategory" required>
+                            <option value="中式">中式</option>
+                            <option value="西式">西式</option>
+                            <option value="日式">日式</option>
+                            <option value="韓式">韓式</option>
+                            <option value="東南亞">東南亞</option>
+                            <option value="輕食">輕食</option>
+                            <option value="速食">速食</option>
+                            <option value="咖啡廳">咖啡廳</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>價位</label>
+                        <select id="inputPrice" required>
+                            <option value="$">$ (便宜)</option>
+                            <option value="$$">$$ (中等)</option>
+                            <option value="$$$">$$$ (貴)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>備註</label>
+                        <textarea id="inputNote" placeholder="例如：記得點小籠包"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>營業開始時間</label>
+                        <input type="time" id="inputOpenTime">
+                    </div>
+                    <div class="form-group">
+                        <label>營業結束時間</label>
+                        <input type="time" id="inputCloseTime">
+                    </div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="inputFavorite"> 標記為最愛
+                    </label>
+                    <div class="form-actions">
+                        <button type="button" id="btnCancel" class="btn-cancel">取消</button>
+                        <button type="submit" class="btn-save">儲存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast 提示 -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

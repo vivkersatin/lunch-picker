@@ -1,0 +1,540 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #ff6b6b;
+    --primary-dark: #e55757;
+    --secondary: #4ecdc4;
+    --dark: #2d3436;
+    --light: #f5f7fa;
+    --gray: #b2bec3;
+    --white: #ffffff;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+}
+
+body {
+    font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h1 {
+    color: var(--white);
+    font-size: 28px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.btn-add {
+    background: var(--white);
+    color: var(--primary);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+}
+
+.random-section {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 30px 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.result-card {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.result-placeholder {
+    color: var(--gray);
+    font-size: 18px;
+}
+
+.result-content {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.result-emoji {
+    font-size: 80px;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.result-content h2 {
+    font-size: 32px;
+    color: var(--dark);
+    margin-bottom: 10px;
+}
+
+.result-meta {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 15px;
+    font-size: 14px;
+    color: var(--gray);
+}
+
+.divider {
+    color: var(--gray);
+}
+
+#resultNote {
+    font-size: 16px;
+    color: var(--secondary);
+    font-style: italic;
+}
+
+.btn-random {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--white);
+    border: none;
+    padding: 18px 40px;
+    border-radius: 50px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+    transition: all 0.2s;
+    width: 100%;
+    max-width: 300px;
+}
+
+.btn-random:active {
+    transform: scale(0.95);
+}
+
+.btn-random.spinning {
+    animation: spin 1s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.list-section {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 25px 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.list-header h2 {
+    color: var(--dark);
+    font-size: 22px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+}
+
+.filters select {
+    padding: 8px 12px;
+    border: 2px solid var(--gray);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--dark);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.restaurant-list {
+    list-style: none;
+}
+
+.restaurant-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s;
+}
+
+.restaurant-item:last-child {
+    border-bottom: none;
+}
+
+.restaurant-item:hover {
+    background: #f8f9fa;
+}
+
+.restaurant-info {
+    flex: 1;
+}
+
+.restaurant-item h3 {
+    color: var(--dark);
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.restaurant-meta {
+    font-size: 14px;
+    color: var(--gray);
+}
+
+.restaurant-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-edit {
+    background: var(--secondary);
+    color: var(--white);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.btn-delete {
+    background: var(--danger);
+    color: var(--white);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray);
+}
+
+.history-section {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 25px 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.history-section h2 {
+    color: var(--dark);
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.history-list {
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+    color: var(--dark);
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 20px;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h3 {
+    color: var(--dark);
+    margin-bottom: 25px;
+    font-size: 22px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--dark);
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--dark);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.btn-cancel {
+    background: #ddd;
+    color: var(--dark);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-save {
+    background: var(--secondary);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-save:hover {
+    opacity: 0.9;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--dark);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 14px;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+    body {
+        padding: 15px;
+    }
+    header h1 {
+        font-size: 24px;
+    }
+    .filters {
+        flex-direction: column;
+    }
+    .filters select {
+        width: 100%;
+    }
+    .restaurant-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .restaurant-actions {
+        align-self: flex-end;
+    }
+    .form-actions {
+        flex-direction: column;
+    }
+    .btn-cancel, .btn-save {
+        width: 100%;
+    }
+}
+
+/* 定位按鈕 */
+.btn-locate {
+    background: var(--white);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: all 0.2s;
+}
+
+.btn-locate:hover {
+    background: var(--primary);
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+.btn-locate:disabled {
+    background: #ddd;
+    color: #aaa;
+    border-color: #ddd;
+    cursor: not-allowed;
+}
+
+/* 地圖區塊 */
+.map-section {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 25px 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.map-section h2 {
+    color: var(--dark);
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+#map {
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.btn-hide-map {
+    background: #ddd;
+    color: var(--dark);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.btn-hide-map:hover {
+    background: #ccc;
+}
+
+/* 營業狀態標籤 */
+.status-open {
+    color: var(--success);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-closed {
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* 距離顯示 */
+.distance-text {
+    font-size: 12px;
+    color: var(--gray);
+    margin-left: 8px;
+}
+
+/* 餐廳清單中的地圖/導航按鈕 */
+.btn-navigate {
+    background: var(--secondary);
+    color: var(--white);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-left: 5px;
+}
+
+.btn-navigate:hover {
+    opacity: 0.9;
+}
