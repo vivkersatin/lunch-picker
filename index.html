@@ -62,37 +62,41 @@
             </div>
         </section>
 
-        <!-- 多人投票 -->
-        <section class="vote-section">
-            <div class="vote-header">
-                <h2>🗳️ 多人輪流決定</h2>
-                <div class="vote-controls">
+        <!-- 多人點餐 -->
+        <section class="order-section">
+            <div class="order-header">
+                <h2>🍔 多人點餐</h2>
+                <div class="order-controls">
                     <input type="text" id="inputGroupName" placeholder="群組名稱（例如：第 3 開發組）">
                     <button id="btnSetGroup" class="btn-set-group">設定群組</button>
                 </div>
             </div>
 
-            <div class="vote-content">
+            <div class="order-content">
                 <!-- 左側：參與者名單 -->
-                <div class="vote-panel participants-panel">
+                <div class="order-panel participants-panel">
                     <h3>👥 參與者</h3>
                     <input type="text" id="inputParticipant" placeholder="輸入暱稱並按 Enter 加入">
                     <ul id="participantList" class="participant-list"></ul>
                     <p id="emptyParticipants" class="empty-state">尚無參與者</p>
                 </div>
 
-                <!-- 右側：餐廳投票 -->
-                <div class="vote-panel restaurants-panel">
-                    <h3>🍽️ 餐廳投票</h3>
-                    <ul id="voteRestaurantList" class="vote-restaurant-list"></ul>
-                    <p id="emptyVoteRestaurants" class="empty-state">請先設定群組與新增餐廳</p>
+                <!-- 右側：點餐選單 -->
+                <div class="order-panel menu-panel">
+                    <h3>🍽️ 選擇餐點</h3>
+                    <ul id="orderMenuList" class="order-menu-list"></ul>
+                    <p id="emptyOrderMenu" class="empty-state">請先設定群組與加入參與者</p>
                 </div>
             </div>
 
-            <div class="vote-result" id="voteResult" style="display: none;">
-                <h3>🏆 投票結果</h3>
-                <div id="resultList"></div>
-                <button id="btnRandomFromVotes" class="btn-random-votes">🎲 從得票最高者隨機選一家</button>
+            <div class="order-summary" id="orderSummary" style="display: none;">
+                <h3>🧾 點餐結果彙總</h3>
+                <div id="summaryList"></div>
+                <div class="summary-total">
+                    <span>總金額：</span>
+                    <span id="totalAmount">$0</span>
+                </div>
+                <button id="btnResetOrder" class="btn-reset-order">🔄 重新點餐</button>
             </div>
         </section>
 

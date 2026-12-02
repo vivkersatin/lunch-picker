@@ -4,11 +4,51 @@ const HISTORY_KEY = 'lunchHistory';
 
 // 預設餐廳資料
 const DEFAULT_RESTAURANTS = [
-    { id: 1, name: '鼎泰豐', category: '中式', price: '$$', note: '記得點小籠包', favorite: true, lat: 25.0332, lng: 121.5654, openTime: '11:00', closeTime: '21:00' },
-    { id: 2, name: '麥當勞', category: '速食', price: '$', note: '大麥克套餐', favorite: false, lat: 25.0340, lng: 121.5640, openTime: '07:00', closeTime: '23:00' },
-    { id: 3, name: '壽司郎', category: '日式', price: '$$', note: '鮭魚握壽司', favorite: true, lat: 25.0320, lng: 121.5660, openTime: '11:30', closeTime: '22:00' },
-    { id: 4, name: '星巴克', category: '咖啡廳', price: '$$', note: '拿鐵咖啡', favorite: false, lat: 25.0350, lng: 121.5630, openTime: '08:00', closeTime: '22:00' },
-    { id: 5, name: '必勝客', category: '西式', price: '$$', note: '超級至尊披薩', favorite: false, lat: 25.0310, lng: 121.5670, openTime: '11:00', closeTime: '23:00' },
+    {
+        id: 1, name: '鼎泰豐', category: '中式', price: '$$', note: '記得點小籠包', favorite: true,
+        lat: 25.0332, lng: 121.5654, openTime: '11:00', closeTime: '21:00',
+        items: [
+            { id: 101, name: '小籠包 (6顆)', price: 120 },
+            { id: 102, name: '蝦仁餛飩湯', price: 100 },
+            { id: 103, name: '斜花肉', price: 180 }
+        ]
+    },
+    {
+        id: 2, name: '麥當勞', category: '速食', price: '$', note: '大麥克套餐', favorite: false,
+        lat: 25.0340, lng: 121.5640, openTime: '07:00', closeTime: '23:00',
+        items: [
+            { id: 201, name: '大麥克套餐', price: 159 },
+            { id: 202, name: '卡拉雞腿堡套餐', price: 139 },
+            { id: 203, name: '炸雞塊 (9顆)', price: 149 }
+        ]
+    },
+    {
+        id: 3, name: '壽司郎', category: '日式', price: '$$', note: '鮭魚握壽司', favorite: true,
+        lat: 25.0320, lng: 121.5660, openTime: '11:30', closeTime: '22:00',
+        items: [
+            { id: 301, name: '鮭魚握壽司 (2貫)', price: 90 },
+            { id: 302, name: '三文魚腹', price: 120 },
+            { id: 303, name: '特上壽司拼盤', price: 350 }
+        ]
+    },
+    {
+        id: 4, name: '星巴克', category: '咖啡廳', price: '$$', note: '拿鐵咖啡', favorite: false,
+        lat: 25.0350, lng: 121.5630, openTime: '08:00', closeTime: '22:00',
+        items: [
+            { id: 401, name: '拿鐵咖啡 (中)', price: 135 },
+            { id: 402, name: '卡布奇諾 (中)', price: 135 },
+            { id: 403, name: '焦糖瑪奇朵 (中)', price: 150 }
+        ]
+    },
+    {
+        id: 5, name: '必勝客', category: '西式', price: '$$', note: '超級至尊披薩', favorite: false,
+        lat: 25.0310, lng: 121.5670, openTime: '11:00', closeTime: '23:00',
+        items: [
+            { id: 501, name: '超級至尊披薩 (中)', price: 349 },
+            { id: 502, name: '海鮮披薩 (中)', price: 329 },
+            { id: 503, name: '炸雞全家桶', price: 299 }
+        ]
+    },
 ];
 
 // 分類圖示
@@ -65,23 +105,24 @@ const inputCloseTime = document.getElementById('inputCloseTime');
 const inputLat = document.getElementById('inputLat');
 const inputLng = document.getElementById('inputLng');
 
-// 多人投票 DOM 元素
+// 多人點餐 DOM 元素
 const inputGroupName = document.getElementById('inputGroupName');
 const btnSetGroup = document.getElementById('btnSetGroup');
 const inputParticipant = document.getElementById('inputParticipant');
 const participantList = document.getElementById('participantList');
 const emptyParticipants = document.getElementById('emptyParticipants');
-const voteRestaurantList = document.getElementById('voteRestaurantList');
-const emptyVoteRestaurants = document.getElementById('emptyVoteRestaurants');
-const voteResult = document.getElementById('voteResult');
-const resultList = document.getElementById('resultList');
-const btnRandomFromVotes = document.getElementById('btnRandomFromVotes');
+const orderMenuList = document.getElementById('orderMenuList');
+const emptyOrderMenu = document.getElementById('emptyOrderMenu');
+const orderSummary = document.getElementById('orderSummary');
+const summaryList = document.getElementById('summaryList');
+const totalAmount = document.getElementById('totalAmount');
+const btnResetOrder = document.getElementById('btnResetOrder');
 
-// 多人投票狀態
+// 多人點餐狀態
 let currentGroupName = '';
-let participants = [];      // [{id, name}]
-let votes = {};             // {restaurantId: participantId} 每人只能投一票
-let voteStorageKey = '';    // localStorage 鍵名，包含群組名稱
+let participants = [];           // [{id, name}]
+let orders = {};                 // {participantId: {restaurantId, itemId, itemName, price}}
+let orderStorageKey = '';        // localStorage 鍵名，包含群組名稱
 
 // 地圖與定位狀態
 let map = null;
@@ -362,7 +403,7 @@ function init() {
         mapSection.classList.add('hidden');
     });
 
-    // 多人投票事件
+    // 多人點餐事件
     btnSetGroup.addEventListener('click', setGroup);
     inputGroupName.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') setGroup();
@@ -372,7 +413,7 @@ function init() {
         if (e.key === 'Enter') addParticipant();
     });
 
-    btnRandomFromVotes.addEventListener('click', randomFromVotes);
+    btnResetOrder.addEventListener('click', resetOrder);
 }
 
 // 儲存到 localStorage
@@ -534,16 +575,16 @@ function setGroup() {
     }
 
     currentGroupName = name;
-    voteStorageKey = `vote_${currentGroupName}`;
+    orderStorageKey = `order_${currentGroupName}`;
 
-    const saved = localStorage.getItem(voteStorageKey);
+    const saved = localStorage.getItem(orderStorageKey);
     if (saved) {
         const data = JSON.parse(saved);
         participants = data.participants || [];
-        votes = data.votes || {};
+        orders = data.orders || {};
     } else {
         participants = [];
-        votes = {};
+        orders = {};
     }
 
     inputGroupName.disabled = true;
@@ -551,7 +592,8 @@ function setGroup() {
     btnSetGroup.textContent = '群組已設定';
 
     renderParticipants();
-    renderVoteRestaurants();
+    renderOrderMenu();
+    renderOrderSummary();
     showToast(`群組「${currentGroupName}」已設定`);
 }
 
@@ -574,51 +616,51 @@ function addParticipant() {
 
     participants.push({ id: Date.now(), name });
     inputParticipant.value = '';
-    saveVoteData();
+    saveOrderData();
     renderParticipants();
-    renderVoteRestaurants();
+    renderOrderMenu();
+    renderOrderSummary();
 }
 
 // 移除參與者
 function removeParticipant(id) {
     participants = participants.filter(p => p.id !== id);
 
-    Object.keys(votes).forEach(restaurantId => {
-        if (votes[restaurantId] === id) {
-            delete votes[restaurantId];
-        }
-    });
+    // 移除該人的點餐紀錄
+    delete orders[id];
 
-    saveVoteData();
+    saveOrderData();
     renderParticipants();
-    renderVoteRestaurants();
+    renderOrderMenu();
+    renderOrderSummary();
 }
 
-// 對餐廳投票（或更改投票）
-function voteForRestaurant(restaurantId, participantId) {
+// 選擇餐點（每人只能選一個）
+function selectItem(participantId, restaurantId, itemId, itemName, price) {
     if (!currentGroupName) {
         showToast('請先設定群組名稱');
         return;
     }
 
-    Object.keys(votes).forEach(rid => {
-        if (votes[rid] === participantId) {
-            delete votes[rid];
-        }
-    });
+    orders[participantId] = {
+        restaurantId,
+        itemId,
+        itemName,
+        price
+    };
 
-    votes[restaurantId] = participantId;
-    saveVoteData();
-    renderVoteRestaurants();
-    showToast('投票已更新');
+    saveOrderData();
+    renderOrderMenu();
+    renderOrderSummary();
+    showToast('點餐已更新');
 }
 
-// 儲存投票資料
-function saveVoteData() {
-    if (!voteStorageKey) return;
-    localStorage.setItem(voteStorageKey, JSON.stringify({
+// 儲存點餐資料
+function saveOrderData() {
+    if (!orderStorageKey) return;
+    localStorage.setItem(orderStorageKey, JSON.stringify({
         participants,
-        votes
+        orders
     }));
 }
 
@@ -642,142 +684,111 @@ function renderParticipants() {
     }
 }
 
-// 渲染可投票的餐廳清單
-function renderVoteRestaurants() {
-    voteRestaurantList.innerHTML = '';
+// 渲染點餐選單
+function renderOrderMenu() {
+    orderMenuList.innerHTML = '';
 
     if (!currentGroupName) {
-        emptyVoteRestaurants.style.display = 'block';
-        emptyVoteRestaurants.textContent = '請先設定群組名稱';
+        emptyOrderMenu.style.display = 'block';
+        emptyOrderMenu.textContent = '請先設定群組名稱';
         return;
     }
 
     if (restaurants.length === 0) {
-        emptyVoteRestaurants.style.display = 'block';
-        emptyVoteRestaurants.textContent = '尚無餐廳，請先新增';
+        emptyOrderMenu.style.display = 'block';
+        emptyOrderMenu.textContent = '尚無餐廳，請先新增';
         return;
     }
 
     if (participants.length === 0) {
-        emptyVoteRestaurants.style.display = 'block';
-        emptyVoteRestaurants.textContent = '尚無參與者，請先加入';
+        emptyOrderMenu.style.display = 'block';
+        emptyOrderMenu.textContent = '尚無參與者，請先加入';
         return;
     }
 
-    emptyVoteRestaurants.style.display = 'none';
+    emptyOrderMenu.style.display = 'none';
 
-    const voteCounts = {};
-    restaurants.forEach(r => {
-        voteCounts[r.id] = 0;
+    // 顯示每個參與者可選的餐點
+    participants.forEach(p => {
+        const participantOrder = orders[p.id];
+
+        // 找出該參與者已點的餐點屬於哪家餐廳
+        const orderedRestaurantId = participantOrder ? participantOrder.restaurantId : null;
+
+        restaurants.forEach(r => {
+            if (!r.items || r.items.length === 0) return;
+
+            r.items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'order-menu-item';
+
+                const isSelected = participantOrder && participantOrder.itemId === item.id;
+                const isFromSameRestaurant = orderedRestaurantId === r.id || !orderedRestaurantId;
+
+                li.innerHTML = `
+                    <div class="order-item-info">
+                        <div class="order-item-name">
+                            ${escapeHtml(p.name)} → ${escapeHtml(r.name)} / ${escapeHtml(item.name)}
+                        </div>
+                        <div class="order-item-meta">
+                            $${item.price} ${isSelected ? '✅ 已選' : ''}
+                        </div>
+                    </div>
+                    <button class="btn-order ${isSelected ? 'ordered' : ''}"
+                        onclick="selectItem(${p.id}, ${r.id}, ${item.id}, '${escapeHtml(item.name)}', ${item.price})"
+                        ${!isFromSameRestaurant ? 'disabled' : ''}
+                        title="${!isFromSameRestaurant ? '請先選同一家餐廳' : ''}">
+                        ${isSelected ? '✅ 已點' : '🍔 點餐'}
+                    </button>
+                `;
+                orderMenuList.appendChild(li);
+            });
+        });
     });
-    Object.entries(votes).forEach(([restaurantId]) => {
-        if (voteCounts[restaurantId] !== undefined) {
-            voteCounts[restaurantId]++;
-        }
-    });
 
-    restaurants.forEach(r => {
-        const li = document.createElement('li');
-        li.className = 'vote-restaurant-item';
-
-        const participant = participants.find(p => votes[r.id] === p.id);
-        const isVotedByMe = participant !== undefined;
-        const voteCount = voteCounts[r.id] || 0;
-
-        const safeName = r.name.replace(/'/g, "\\'");
-        li.innerHTML = `
-            <div class="vote-restaurant-info">
-                <div class="vote-restaurant-name">${escapeHtml(r.name)}</div>
-                <div class="vote-restaurant-meta">
-                    ${CATEGORY_EMOJIS[r.category] || '🍽️'} ${r.category} • ${PRICE_LABELS[r.price] || r.price}
-                    ${r.note ? ` • 💡 ${r.note}` : ''}
-                </div>
-            </div>
-            <button class="btn-vote ${isVotedByMe ? 'voted' : ''}"
-                onclick="voteForRestaurant(${r.id}, ${participant ? participant.id : -1})"
-                ${participant ? `title="已由 ${escapeHtml(participant.name)} 投票"` : ''}>
-                ${isVotedByMe ? '✅ 已投票' : '🗳️ 投票'}
-            </button>
-            <span style="font-weight:600; color: var(--primary);">${voteCount} 票</span>
-        `;
-        voteRestaurantList.appendChild(li);
-    });
-
-    const totalVotes = Object.keys(votes).length;
-    if (totalVotes > 0) {
-        voteResult.style.display = 'block';
-        showVoteResult();
-    } else {
-        voteResult.style.display = 'none';
-    }
+    renderOrderSummary();
 }
 
-// 顯示投票結果
-function showVoteResult() {
-    resultList.innerHTML = '';
+// 渲染點餐結果彙總
+function renderOrderSummary() {
+    summaryList.innerHTML = '';
+    let total = 0;
 
-    const voteCounts = {};
-    restaurants.forEach(r => {
-        voteCounts[r.id] = { name: r.name, count: 0 };
-    });
-
-    Object.entries(votes).forEach(([restaurantId]) => {
-        if (voteCounts[restaurantId]) {
-            voteCounts[restaurantId].count++;
-        }
-    });
-
-    const sorted = Object.values(voteCounts)
-        .filter(v => v.count > 0)
-        .sort((a, b) => b.count - a.count);
-
-    if (sorted.length === 0) {
-        resultList.innerHTML = '<p style="color: var(--gray); text-align: center;">尚無投票</p>';
+    if (Object.keys(orders).length === 0) {
+        orderSummary.style.display = 'none';
         return;
     }
 
-    sorted.forEach(v => {
+    orderSummary.style.display = 'block';
+
+    participants.forEach(p => {
+        const order = orders[p.id];
+        if (!order) return;
+
+        total += order.price;
+
         const div = document.createElement('div');
-        div.className = 'result-item';
+        div.className = 'summary-item';
         div.innerHTML = `
-            <span class="result-name">${escapeHtml(v.name)}</span>
-            <span class="result-votes">${v.count} 票</span>
+            <span class="summary-person">${escapeHtml(p.name)}</span>
+            <div class="summary-item-detail">${escapeHtml(order.itemName)} @ ${escapeHtml(restaurants.find(r => r.id === order.restaurantId)?.name || '')}</div>
+            <span class="summary-item-price">$${order.price}</span>
         `;
-        resultList.appendChild(div);
+        summaryList.appendChild(div);
     });
+
+    totalAmount.textContent = `$${total}`;
 }
 
-// 從得票最高者隨機選一家
-function randomFromVotes() {
-    const voteCounts = {};
-    restaurants.forEach(r => {
-        voteCounts[r.id] = { name: r.name, count: 0 };
-    });
+// 重新點餐
+function resetOrder() {
+    if (!confirm('確定要清除所有點餐紀錄嗎？')) return;
 
-    Object.entries(votes).forEach(([restaurantId]) => {
-        if (voteCounts[restaurantId]) {
-            voteCounts[restaurantId].count++;
-        }
-    });
-
-    const maxVotes = Math.max(...Object.values(voteCounts).map(v => v.count));
-    const topRestaurants = Object.values(voteCounts)
-        .filter(v => v.count === maxVotes);
-
-    const winner = topRestaurants[Math.floor(Math.random() * topRestaurants.length)];
-
-    showToast(`🏆 隨機選中：${winner.name}（${maxVotes} 票）`);
-
-    resultEmoji.textContent = '🏆';
-    resultName.textContent = winner.name;
-    const winnerRestaurant = restaurants.find(r => r.id === winner.id);
-    if (winnerRestaurant) {
-        resultCategory.textContent = winnerRestaurant.category;
-        resultPrice.textContent = PRICE_LABELS[winnerRestaurant.price] || winnerRestaurant.price;
-        resultNote.textContent = winnerRestaurant.note ? `💡 ${winnerRestaurant.note}` : '';
-        resultPlaceholder.classList.add('hidden');
-        resultContent.classList.remove('hidden');
-    }
+    orders = {};
+    saveOrderData();
+    renderOrderMenu();
+    renderOrderSummary();
+    showToast('點餐紀錄已清除');
 }
 
 // 工具函數：轉義 HTML

@@ -447,8 +447,8 @@ header h1 {
     }
 }
 
-/* 多人投票區塊 */
-.vote-section {
+/* 多人點餐區塊 */
+.order-section {
     background: var(--white);
     border-radius: 24px;
     padding: 25px 20px;
@@ -456,7 +456,7 @@ header h1 {
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
 }
 
-.vote-header {
+.order-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -465,13 +465,13 @@ header h1 {
     gap: 15px;
 }
 
-.vote-header h2 {
+.order-header h2 {
     color: var(--dark);
     font-size: 22px;
     margin: 0;
 }
 
-.vote-controls {
+.order-controls {
     display: flex;
     gap: 10px;
     align-items: center;
@@ -501,18 +501,18 @@ header h1 {
     opacity: 0.9;
 }
 
-.vote-content {
+.order-content {
     display: flex;
     gap: 20px;
     flex-wrap: wrap;
 }
 
-.vote-panel {
+.order-panel {
     flex: 1;
     min-width: 250px;
 }
 
-.vote-panel h3 {
+.order-panel h3 {
     color: var(--dark);
     font-size: 18px;
     margin-bottom: 15px;
@@ -521,14 +521,14 @@ header h1 {
 }
 
 .participant-list,
-.vote-restaurant-list {
+.order-menu-list {
     list-style: none;
     max-height: 300px;
     overflow-y: auto;
 }
 
 .participant-item,
-.vote-restaurant-item {
+.order-menu-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -540,7 +540,7 @@ header h1 {
 }
 
 .participant-item:last-child,
-.vote-restaurant-item:last-child {
+.order-menu-item:last-child {
     margin-bottom: 0;
 }
 
@@ -563,22 +563,22 @@ header h1 {
     opacity: 0.9;
 }
 
-.vote-restaurant-info {
+.order-item-info {
     flex: 1;
 }
 
-.vote-restaurant-name {
+.order-item-name {
     font-weight: 600;
     color: var(--dark);
     margin-bottom: 4px;
 }
 
-.vote-restaurant-meta {
+.order-item-meta {
     font-size: 13px;
     color: var(--gray);
 }
 
-.btn-vote {
+.btn-order {
     background: var(--primary);
     color: var(--white);
     border: none;
@@ -589,11 +589,11 @@ header h1 {
     font-size: 13px;
 }
 
-.btn-vote:hover {
+.btn-order:hover {
     opacity: 0.9;
 }
 
-.btn-vote.voted {
+.btn-order.ordered {
     background: var(--success);
 }
 
@@ -604,26 +604,26 @@ header h1 {
     font-size: 14px;
 }
 
-.vote-result {
+.order-summary {
     margin-top: 25px;
     padding: 20px;
     background: #f8f9fa;
     border-radius: 16px;
-    border: 2px dashed #ddd;
+    border: 2px dashed var(--success);
 }
 
-.vote-result h3 {
+.order-summary h3 {
     color: var(--dark);
     font-size: 18px;
     margin-top: 0;
     margin-bottom: 15px;
 }
 
-#resultList {
+#summaryList {
     margin-bottom: 15px;
 }
 
-.result-item {
+.summary-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -633,18 +633,36 @@ header h1 {
     margin-bottom: 8px;
 }
 
-.result-name {
+.summary-person {
     font-weight: 600;
     color: var(--dark);
 }
 
-.result-votes {
-    color: var(--primary);
-    font-weight: 700;
+.summary-item-detail {
+    font-size: 14px;
+    color: var(--gray);
 }
 
-.btn-random-votes {
-    background: var(--primary-dark);
+.summary-item-price {
+    font-weight: 700;
+    color: var(--success);
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: var(--white);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--success);
+    margin-top: 10px;
+}
+
+.btn-reset-order {
+    background: var(--danger);
     color: var(--white);
     border: none;
     padding: 12px 24px;
@@ -653,9 +671,10 @@ header h1 {
     font-weight: 600;
     font-size: 15px;
     width: 100%;
+    margin-top: 10px;
 }
 
-.btn-random-votes:hover {
+.btn-reset-order:hover {
     opacity: 0.9;
 }
 
