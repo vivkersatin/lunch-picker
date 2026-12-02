@@ -153,11 +153,17 @@ function renderList() {
 
     emptyList.classList.add('hidden');
 
-    filtered.forEach(r => {
+    // 若有定位，依距離從近到遠排序
+    const sorted = userLatLng
+        ? filtered.map(r => ({...r, dist: r.lat && r.lng ? getDistance(userLatLng.latitude, userLatLng.longitude, r.lat, r.lng) : Infinity}))
+            .sort((a, b) => a.dist - b.dist)
+        : filtered;
+
+    sorted.forEach(r => {
         const li = document.createElement('li');
         li.className = 'restaurant-item';
-        const dist = userLatLng && r.lat && r.lng
-            ? ` <span class="distance-text">• 約 ${getDistance(userLatLng.latitude, userLatLng.longitude, r.lat, r.lng).toFixed(1)} km</span>`
+        const dist = r.dist !== Infinity && r.lat && r.lng
+            ? ` <span class="distance-text">• 約 ${r.dist.toFixed(1)} km</span>`
             : '';
         const open = r.openTime && r.closeTime ? isOpenNow(r.openTime, r.closeTime) : null;
         const statusHtml = open !== null
@@ -458,15 +464,31 @@ function renderMapRestaurants(lat, lng) {
         }
     });
 
+    const bounds = [];
+    bounds.push([lat, lng]);
+
     restaurants.forEach(r => {
         if (r.lat && r.lng) {
             const dist = getDistance(lat, lng, r.lat, r.lng);
             const open = isOpenNow(r.openTime, r.closeTime);
-            const marker = L.marker([r.lat, r.lng]).addTo(map);
             const status = open ? '營業中' : '已打烊';
+            const markerColor = open ? '#2ecc71' : '#e74c3c';
+            const marker = L.marker([r.lat, r.lng], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="background:${markerColor};width:20px;height:20px;border-radius:50%;border:3px solid white;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div>`,
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                })
+            }).addTo(map);
             marker.bindPopup(
                 `<b>${r.name}</b><br>${r.category} • ${PRICE_LABELS[r.price] || r.price}<br>${status} • 約 ${dist.toFixed(1)} km<br>${r.note || ''}`
             );
+            bounds.push([r.lat, r.lng]);
         }
     });
+
+    if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [50, 50] });
+    }
 }

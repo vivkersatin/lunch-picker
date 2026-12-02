@@ -441,6 +441,11 @@ header h1 {
     }
 }
 
+/* 自定義地圖標記樣式 */
+.custom-marker .leaflet-marker-icon {
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
 /* 定位按鈕 */
 .btn-locate {
     background: var(--white);
