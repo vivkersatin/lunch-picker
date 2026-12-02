@@ -307,27 +307,42 @@ function handleFormSubmit(e) {
     e.preventDefault();
 
     const id = restaurantIdInput.value ? parseInt(restaurantIdInput.value) : null;
-    const data = {
-        id: id || nextId++,
-        name: inputName.value.trim(),
-        category: inputCategory.value,
-        price: inputPrice.value,
-        note: inputNote.value.trim(),
-        favorite: inputFavorite.checked,
-        openTime: inputOpenTime.value,
-        closeTime: inputCloseTime.value,
-        lat: inputLat.value ? parseFloat(inputLat.value) : null,
-        lng: inputLng.value ? parseFloat(inputLng.value) : null
-    };
 
     if (id) {
+        // 編輯：保留原有的 items 與其他欄位
         const index = restaurants.findIndex(r => r.id === id);
         if (index !== -1) {
-            restaurants[index] = data;
+            const original = restaurants[index];
+            restaurants[index] = {
+                ...original,
+                id,
+                name: inputName.value.trim(),
+                category: inputCategory.value,
+                price: inputPrice.value,
+                note: inputNote.value.trim(),
+                favorite: inputFavorite.checked,
+                openTime: inputOpenTime.value,
+                closeTime: inputCloseTime.value,
+                lat: inputLat.value ? parseFloat(inputLat.value) : null,
+                lng: inputLng.value ? parseFloat(inputLng.value) : null
+            };
             showToast('餐廳資料已更新');
         }
     } else {
-        restaurants.push(data);
+        // 新增：給予空的 items 陣列
+        restaurants.push({
+            id: nextId++,
+            name: inputName.value.trim(),
+            category: inputCategory.value,
+            price: inputPrice.value,
+            note: inputNote.value.trim(),
+            favorite: inputFavorite.checked,
+            openTime: inputOpenTime.value,
+            closeTime: inputCloseTime.value,
+            lat: inputLat.value ? parseFloat(inputLat.value) : null,
+            lng: inputLng.value ? parseFloat(inputLng.value) : null,
+            items: []
+        });
         showToast('餐廳已新增');
     }
 
